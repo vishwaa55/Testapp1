@@ -14,7 +14,10 @@ def _ensure_export_dir() -> None:
 def export_tasks_to_file(tasks: List[Task], filename: str, fmt: str = "json") -> Optional[str]:
     """Export task records to a local file in JSON or CSV format."""
     _ensure_export_dir()
-    target_path = os.path.join(EXPORT_DIR, filename)
+    base_dir = os.path.realpath(EXPORT_DIR)
+    target_path = os.path.realpath(os.path.join(base_dir, filename))
+    if os.path.commonpath([base_dir, target_path]) != base_dir:
+        raise FileNotFoundError("Exported file not found")
 
     if fmt == "csv":
         with open(target_path, "w", newline="", encoding="utf-8") as csvfile:
@@ -54,7 +57,10 @@ def export_tasks_to_file(tasks: List[Task], filename: str, fmt: str = "json") ->
 
 def read_exported_file(filename: str) -> str:
     """Read and return the contents of an exported task file."""
-    target_path = os.path.join(EXPORT_DIR, filename)
+    base_dir = os.path.realpath(EXPORT_DIR)
+    target_path = os.path.realpath(os.path.join(base_dir, filename))
+    if os.path.commonpath([base_dir, target_path]) != base_dir:
+        raise FileNotFoundError("Exported file not found")
     with open(target_path, "r", encoding="utf-8") as f:
         return f.read()
 
